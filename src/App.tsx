@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Target, Activity, Search, Crosshair, AlertTriangle } from 'lucide-react';
 
 interface Transformation {
@@ -20,6 +20,61 @@ interface Character {
   affiliation: string;
   transformations?: Transformation[];
 }
+
+const MatrixBackground = ({ characters }: { characters: Character[] }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const fontSize = 12;
+    const columns = Math.floor(canvas.width / 50); 
+    const drops: number[] = new Array(columns).fill(1);
+    
+    const baseNames = ['GOKU', 'VEGETA', 'FRIEZA', 'TRUNKS', 'GOHAN', 'CELL', 'MAJIN BUU'];
+
+    const draw = () => {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#16a34a'; 
+      ctx.font = `bold ${fontSize}px monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const charList = characters.length > 0 ? characters : [];
+        const name = charList.length > 0 
+          ? charList[Math.floor(Math.random() * charList.length)].name.toUpperCase() 
+          : baseNames[Math.floor(Math.random() * baseNames.length)];
+        
+        ctx.fillText(name, i * 80, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i] += 1;
+      }
+    };
+
+    const interval = setInterval(draw, 50);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('resize', resizeCanvas);
+    };
+  }, [characters]);
+
+  return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none opacity-20 z-0" />;
+};
 
 function App() {
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -153,6 +208,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-black text-green-500 font-mono p-2 md:p-4 overflow-x-hidden relative">
+      <MatrixBackground characters={characters} />
       {/* Background Scanlines */}
       <div className="absolute inset-0 pointer-events-none opacity-10 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%] z-50"></div>
       
