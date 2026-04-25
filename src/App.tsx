@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Target, Zap, Shield, Activity, Search, Crosshair, AlertTriangle } from 'lucide-react';
+import { Target, Activity, Search, Crosshair, AlertTriangle } from 'lucide-react';
 
 interface Transformation {
   id: number;
@@ -328,7 +328,7 @@ function App() {
                       <div className="h-4 md:h-6 bg-green-950 rounded border border-green-500/20 p-0.5 md:p-1 relative">
                         <div 
                           className={`h-full transition-all duration-300 ${selectedTransformation || powerMultiplier > 1 ? 'bg-gradient-to-r from-red-800 via-orange-500 to-red-400' : 'bg-gradient-to-r from-green-600 via-yellow-500 to-red-600'}`}
-                          style={{ width: `${Math.min((displayedPower / (parseKi(selectedTransformation ? selectedTransformation.ki : selectedChar.ki) * (powerMultiplier > 1 ? powerMultiplier : 1.5))) * 100, 100)}%` }}
+                          style={{ width: `${Math.min((displayedPower / (parseKi(selectedTransformation ? selectedTransformation.ki : selectedChar.ki) * Math.max(powerMultiplier, 1))) * 100, 100)}%` }}
                         ></div>
                       </div>
                       <div className="flex justify-between mt-1 text-[7px] md:text-[8px] text-green-900">
